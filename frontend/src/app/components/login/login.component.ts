@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -15,12 +15,17 @@ export class LoginComponent {
   loginData = { username: '', password: '' };
   errorMessage = '';
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
 
   onLogin(): void {
     this.authService.login(this.loginData).subscribe({
       next: () => {
-        this.router.navigate(['/']); // Te redirige al inicio al entrar correctamente
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        this.router.navigate([returnUrl || '/inicio']);
       },
       error: (err) => {
         this.errorMessage = 'Nombre de usuario o contraseña incorrectos.';

@@ -126,4 +126,12 @@ export class J3MotorsService {
       })
     );
   }
+
+  actualizarEstadoCita(id: number, estado: string): Observable<Cita> {
+    return this.http.patch<Cita>(`${this.apiUrl}/citas/${id}/estado?estado=${encodeURIComponent(estado)}`, {});
+  }
+
+  eliminarCita(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/citas/${id}`);
+  }
 }

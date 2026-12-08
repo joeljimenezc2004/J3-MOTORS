@@ -91,7 +91,8 @@
               Agotado
             </span>
 
-            <img [src]="repuesto.imagenUrl" [alt]="repuesto.nombre" class="repuesto-img card-img-top">
+            <img [src]="repuesto.imagenUrl" [alt]="repuesto.nombre" class="repuesto-img card-img-top"
+                 loading="lazy" (error)="fallbackImagen($event)">
 
             <div class="card-body d-flex flex-column p-3">
               <div class="d-flex justify-content-between align-items-center mb-1">
@@ -124,7 +125,11 @@
   <!-- VENTANA MODAL FLOTANTE PARA MODIFICAR DATOS (ADMIN) -->
   <div *ngIf="mostrarModalEdicion" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 9999;">
     <div style="background-color: #1a1c23; padding: 25px; border-radius: 8px; width: 90%; max-width: 450px; border: 1px solid #333; color: white;">
-      <h3 style="color: #ff5722; margin-top: 0; font-weight: bold; margin-bottom: 15px;">Modificar Repuesto</h3>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+        <h3 style="color: #ff5722; margin: 0; font-weight: bold;">Modificar Repuesto</h3>
+        <button type="button" (click)="cerrarModal()" aria-label="Cerrar ventana"
+                style="background: transparent; border: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 5px;">&times;</button>
+      </div>
       <p style="color: #ccc; font-size: 14px;">Editar propiedades de: <strong>{{ repuestoSeleccionado.nombre }}</strong></p>
       
       <form (ngSubmit)="guardarCambiosAdmin()">
@@ -153,7 +158,11 @@
   <!-- VENTANA MODAL FLOTANTE PARA AÑADIR NUEVO REPUESTO (ADMIN) -->
   <div *ngIf="mostrarModalCreacion" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 9999;">
     <div style="background-color: #1a1c23; padding: 25px; border-radius: 8px; width: 90%; max-width: 500px; border: 1px solid #333; color: white; max-height: 90vh; overflow-y: auto;">
-      <h3 style="color: #28a745; margin-top: 0; font-weight: bold; margin-bottom: 15px;">Añadir Nuevo Repuesto</h3>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+        <h3 style="color: #28a745; margin: 0; font-weight: bold;">Añadir Nuevo Repuesto</h3>
+        <button type="button" (click)="cerrarModalCreacion()" aria-label="Cerrar ventana"
+                style="background: transparent; border: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 5px;">&times;</button>
+      </div>
       
       <form (ngSubmit)="guardarNuevoRepuesto()">
         <div style="margin-bottom: 12px;">
@@ -173,3 +182,34 @@
         </div>
 
         <div style="margin-bottom: 12px;">
+          <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px;">Compatibilidad:</label>
+          <input type="text" name="compatibilidad" [(ngModel)]="nuevoRepuesto.compatibilidad" required placeholder="Ej. Yamaha MT-03/07, KTM 390" style="width: 100%; padding: 8px; background-color: #2b2e3c; border: 1px solid #444; color: white; border-radius: 4px;">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+          <div style="flex: 1;">
+            <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px;">Precio Venta (S/):</label>
+            <input type="number" name="precio" [(ngModel)]="nuevoRepuesto.precio" min="0" step="0.1" required style="width: 100%; padding: 8px; background-color: #2b2e3c; border: 1px solid #444; color: white; border-radius: 4px;">
+          </div>
+          <div style="flex: 1;">
+            <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px;">Stock (unidades):</label>
+            <input type="number" name="stock" [(ngModel)]="nuevoRepuesto.stock" min="0" required style="width: 100%; padding: 8px; background-color: #2b2e3c; border: 1px solid #444; color: white; border-radius: 4px;">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px;">URL de la Imagen (opcional):</label>
+          <input type="url" name="imagenUrl" [(ngModel)]="nuevoRepuesto.imagenUrl" placeholder="https://..." style="width: 100%; padding: 8px; background-color: #2b2e3c; border: 1px solid #444; color: white; border-radius: 4px;">
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" (click)="cerrarModalCreacion()" style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Cancelar
+          </button>
+          <button type="submit" style="padding: 8px 16px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+            Guardar Repuesto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

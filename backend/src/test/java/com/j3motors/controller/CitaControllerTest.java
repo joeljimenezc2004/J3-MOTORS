@@ -32,12 +32,12 @@ class CitaControllerTest {
         Cita nuevaCita = new Cita(
                 null,
                 "Mariana Lopez",
-                "+51 912345678",
+                "912345678",
                 "mariana@test.com",
                 "Honda CB190R",
                 "9876-BC",
                 "Sistema de Frenos y Suspensión",
-                "2026-10-25",
+                "2027-01-20",
                 "15:00",
                 "Revisión de pastillas de freno traseras"
         );

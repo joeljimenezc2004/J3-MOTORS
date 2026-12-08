@@ -136,7 +136,13 @@ export class RepuestosComponent implements OnInit {
     this.mostrarModalCreacion = false;
   }
 
-  eliminarRepuesto(repuesto: Repuesto): void { 
-    alert('Eliminando repuesto...'); 
+  eliminarRepuesto(repuesto: Repuesto): void {
+    alert('Eliminando repuesto...');
+  }
+
+  // Si la imagen externa (Unsplash) no carga, mostramos un placeholder local garantizado
+  fallbackImagen(event: any): void {
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='100%' height='100%' fill='#1a1c23'/><rect x='2' y='2' width='396' height='196' rx='8' fill='none' stroke='#ff5722' stroke-width='2'/><text x='50%' y='46%' fill='#ff5722' font-family='Arial,sans-serif' font-size='26' font-weight='bold' text-anchor='middle'>J3 MOTORS</text><text x='50%' y='62%' fill='#c4c9d4' font-family='Arial,sans-serif' font-size='14' text-anchor='middle'>Repuesto del taller</text></svg>";
+    event.target.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 }

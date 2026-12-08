@@ -38,7 +38,10 @@
 
               <div class="col-md-6">
                 <label class="form-label">Teléfono / WhatsApp *</label>
-                <input type="tel" class="form-control" [(ngModel)]="nuevaCita.telefono" name="telefono" placeholder="Ej: +57 312 000 0000" required>
+                <input type="tel" class="form-control" [(ngModel)]="nuevaCita.telefono" name="telefono"
+                       placeholder="Ej: 987654321" inputmode="numeric" pattern="9[0-9]{8}" maxlength="9"
+                       title="El celular debe tener 9 dígitos y empezar con 9 (ej. 987654321)" required>
+                <div class="form-text text-secondary small">9 dígitos, empezando con 9.</div>
               </div>
 
               <div class="col-md-6">
@@ -52,8 +55,8 @@
               </div>
 
               <div class="col-md-6">
-                <label class="form-label">Placa / Matrícula</label>
-                <input type="text" class="form-control text-uppercase" [(ngModel)]="nuevaCita.placa" name="placa" placeholder="Ej: JKM-12D">
+                <label class="form-label">Placa / Matrícula *</label>
+                <input type="text" class="form-control text-uppercase" [(ngModel)]="nuevaCita.placa" name="placa" placeholder="Ej: JKM-12D" maxlength="10" required>
               </div>
 
               <div class="col-md-6">
@@ -66,7 +69,8 @@
 
               <div class="col-md-6">
                 <label class="form-label">Fecha Preferida *</label>
-                <input type="date" class="form-control" [(ngModel)]="nuevaCita.fechaCita" name="fechaCita" required>
+                <input type="date" class="form-control" [(ngModel)]="nuevaCita.fechaCita" name="fechaCita"
+                       [min]="fechaMinima" required>
               </div>
 
               <div class="col-md-6">
@@ -118,9 +122,11 @@
               No hay citas activas registradas en memoria.
             </div>
 
-            <div *ngFor="let c of citasRegistradas" class="bg-dark p-3 rounded-3 border border-secondary mb-3">
+            <div *ngFor="let c of citasRegistradas" class="bg-dark p-3 rounded-3 border border-secondary mb-3 cita-card-admin"
+                 (click)="verDetalleCita(c)" (keydown.enter)="verDetalleCita(c)" tabindex="0" role="button"
+                 [attr.aria-label]="'Ver detalle de cita #' + c.id" title="Ver detalle y cambiar estado">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <span class="badge bg-j3-primary text-white">#{{ c.id }} - {{ c.estado || 'CONFIRMADA' }}</span>
+                <span class="badge text-white" [ngClass]="c.estado === 'CANCELADA' ? 'bg-danger' : (c.estado === 'COMPLETADA' ? 'bg-success' : 'bg-j3-primary')">#{{ c.id }} - {{ c.estado || 'PENDIENTE' }}</span>
                 <span class="text-secondary small">
                   <i class="bi bi-calendar-event me-1"></i> {{ c.fechaCita }} {{ c.horaCita }}
                 </span>
@@ -128,6 +134,7 @@
               <h5 class="text-white fs-6 mb-1">{{ c.modeloMoto }} ({{ c.placa || 'Sin placa' }})</h5>
               <div class="text-warning small fw-semibold mb-1">{{ c.tipoServicio }}</div>
               <div class="text-secondary small">Cliente: {{ c.nombreCliente }}</div>
+              <div class="text-j3-primary small mt-1"><i class="bi bi-eye me-1"></i> Ver detalle / cambiar estado</div>
             </div>
           </div>
 
@@ -172,6 +179,88 @@
           </div>
         </div>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE DETALLE DE CITA (SOLO ADMIN) ================= -->
+  <div *ngIf="mostrarModalDetalle && citaSeleccionada" class="modal-detalle-overlay"
+       style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+    <div class="appointment-card p-4" style="width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto; background-color: #181b22;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+        <h3 class="h5 text-white mb-0">
+          <i class="bi bi-calendar2-check text-j3-primary me-2"></i> Detalle de Cita #{{ citaSeleccionada.id }}
+        </h3>
+        <button type="button" (click)="cerrarModalDetalle()" aria-label="Cerrar detalle"
+                style="background: transparent; border: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 5px;">&times;</button>
+      </div>
+
+      <span class="badge text-white mb-3" [ngClass]="citaSeleccionada.estado === 'CANCELADA' ? 'bg-danger' : (citaSeleccionada.estado === 'COMPLETADA' ? 'bg-success' : 'bg-j3-primary')">
+        Estado: {{ citaSeleccionada.estado || 'PENDIENTE' }}
+      </span>
+
+      <div class="detalle-item">
+        <span class="label">Cliente:</span>
+        <span class="valor">{{ citaSeleccionada.nombreCliente }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="label">Teléfono:</span>
+        <span class="valor">{{ citaSeleccionada.telefono }}</span>
+      </div>
+      <div class="detalle-item" *ngIf="citaSeleccionada.email">
+        <span class="label">Correo:</span>
+        <span class="valor">{{ citaSeleccionada.email }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="label">Motocicleta:</span>
+        <span class="valor">{{ citaSeleccionada.modeloMoto }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="label">Placa:</span>
+        <span class="valor">{{ citaSeleccionada.placa || 'Sin placa' }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="label">Servicio:</span>
+        <span class="valor">{{ citaSeleccionada.tipoServicio }}</span>
+      </div>
+      <div class="detalle-item">
+        <span class="label">Fecha y hora:</span>
+        <span class="valor">{{ citaSeleccionada.fechaCita }} - {{ citaSeleccionada.horaCita }}</span>
+      </div>
+      <div class="detalle-item" *ngIf="citaSeleccionada.observaciones" style="border-bottom: none;">
+        <span class="label">Observaciones:</span>
+        <span class="valor">{{ citaSeleccionada.observaciones }}</span>
+      </div>
+
+      <div class="mt-4 pt-3 border-top border-secondary">
+        <label class="form-label d-block mb-2">Cambiar estado de la cita:</label>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm fw-bold" [disabled]="actualizandoEstado"
+                  [ngClass]="citaSeleccionada.estado === 'PENDIENTE' ? 'btn-warning text-dark' : 'btn-outline-warning'"
+                  (click)="cambiarEstadoCita('PENDIENTE')">
+            <i class="bi bi-clock me-1"></i> Pendiente
+          </button>
+          <button type="button" class="btn btn-sm fw-bold" [disabled]="actualizandoEstado"
+                  [ngClass]="citaSeleccionada.estado === 'COMPLETADA' ? 'btn-success' : 'btn-outline-success'"
+                  (click)="cambiarEstadoCita('COMPLETADA')">
+            <i class="bi bi-check-circle me-1"></i> Completada
+          </button>
+          <button type="button" class="btn btn-sm fw-bold" [disabled]="actualizandoEstado"
+                  [ngClass]="citaSeleccionada.estado === 'CANCELADA' ? 'btn-danger' : 'btn-outline-danger'"
+                  (click)="cambiarEstadoCita('CANCELADA')">
+            <i class="bi bi-x-circle me-1"></i> Cancelada
+          </button>
+        </div>
+        <div *ngIf="actualizandoEstado" class="text-secondary small mt-2">
+          <span class="spinner-border spinner-border-sm me-1"></span> Actualizando estado...
+        </div>
+      </div>
+
+      <div class="mt-3 text-end">
+        <button type="button" (click)="cerrarModalDetalle()"
+                style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">
+          Cerrar
+        </button>
       </div>
     </div>
   </div>

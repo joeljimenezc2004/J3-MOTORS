@@ -37,6 +37,10 @@ export class AuthService {
     return this.loggedIn.asObservable();
   }
 
+  isAuthenticated(): boolean {
+    return this.loggedIn.value;
+  }
+
   hasRole(role: string): boolean {
     const rolesRaw = localStorage.getItem('roles');
     if (!rolesRaw) return false;

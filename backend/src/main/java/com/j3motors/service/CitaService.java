@@ -5,12 +5,15 @@ import com.j3motors.repository.CitaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @Transactional
 public class CitaService {
+
+    private static final String TELEFONO_REGEX = "9\\d{8}";
 
     private final CitaRepository citaRepository;
 
@@ -34,6 +37,15 @@ public class CitaService {
         }
         if (nuevaCita.getTelefono() == null || nuevaCita.getTelefono().isBlank()) {
             throw new IllegalArgumentException("El teléfono es obligatorio.");
+        }
+        if (!nuevaCita.getTelefono().trim().matches(TELEFONO_REGEX)) {
+            throw new IllegalArgumentException("El teléfono debe tener 9 dígitos y empezar con 9 (ej. 987654321).");
+        }
+        if (nuevaCita.getFechaCita() == null || nuevaCita.getFechaCita().isBlank()) {
+            throw new IllegalArgumentException("La fecha de la cita es obligatoria.");
+        }
+        if (nuevaCita.getFechaCita().compareTo(LocalDate.now().toString()) < 0) {
+            throw new IllegalArgumentException("No se pueden registrar citas con fechas anteriores a hoy.");
         }
         if (nuevaCita.getPlaca() == null || nuevaCita.getPlaca().isBlank()) {
             throw new IllegalArgumentException("La placa de la motocicleta es obligatoria.");

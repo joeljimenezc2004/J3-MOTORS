@@ -33,12 +33,12 @@ class CitaServiceTest {
         citaEjemplo = new Cita(
                 1L,
                 "Juan Pérez",
-                "+51 987654321",
+                "987654321",
                 "juan@correo.com",
                 "Yamaha MT-03",
                 "1234-5A",
                 "Mantenimiento General Preventivo",
-                "2026-10-20",
+                "2027-01-15",
                 "10:00",
                 "Cambio de aceite y filtro"
         );
@@ -65,12 +65,12 @@ class CitaServiceTest {
         Cita nuevaCita = new Cita(
                 null,
                 "Juan Pérez",
-                "+51 987654321",
+                "987654321",
                 "juan@correo.com",
                 "Yamaha MT-03",
                 "1234-5A",
                 "Mantenimiento General Preventivo",
-                "2026-10-20",
+                "2027-01-15",
                 "10:00",
                 "Cambio de aceite"
         );
@@ -107,6 +107,48 @@ class CitaServiceTest {
         );
 
         assertEquals("El teléfono es obligatorio.", excepcion.getMessage());
+        verify(citaRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Debe lanzar excepción al registrar cita con teléfono que no empieza con 9")
+    void testRegistrarCitaTelefonoNoEmpiezaCon9_DebeLanzarExcepcion() {
+        citaEjemplo.setTelefono("212345678");
+
+        IllegalArgumentException excepcion = assertThrows(
+                IllegalArgumentException.class,
+                () -> citaService.registrarCita(citaEjemplo)
+        );
+
+        assertEquals("El teléfono debe tener 9 dígitos y empezar con 9 (ej. 987654321).", excepcion.getMessage());
+        verify(citaRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Debe lanzar excepción al registrar cita con teléfono que contiene letras")
+    void testRegistrarCitaTelefonoConLetras_DebeLanzarExcepcion() {
+        citaEjemplo.setTelefono("98765abc4");
+
+        IllegalArgumentException excepcion = assertThrows(
+                IllegalArgumentException.class,
+                () -> citaService.registrarCita(citaEjemplo)
+        );
+
+        assertEquals("El teléfono debe tener 9 dígitos y empezar con 9 (ej. 987654321).", excepcion.getMessage());
+        verify(citaRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Debe lanzar excepción al registrar cita con fecha anterior a hoy")
+    void testRegistrarCitaFechaPasada_DebeLanzarExcepcion() {
+        citaEjemplo.setFechaCita("2020-01-01");
+
+        IllegalArgumentException excepcion = assertThrows(
+                IllegalArgumentException.class,
+                () -> citaService.registrarCita(citaEjemplo)
+        );
+
+        assertEquals("No se pueden registrar citas con fechas anteriores a hoy.", excepcion.getMessage());
         verify(citaRepository, never()).save(any());
     }
 
